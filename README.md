@@ -35,6 +35,8 @@ Add a **Browser Source**:
 - Width `533`, Height `920`. Any size with the same shape works, because the board scales to fit.
 - Tick **Refresh browser when scene becomes active**.
 
+**Horizontal board** (for example, a matchmaking scene): add another Browser Source with URL `http://localhost:7777/horizontal`, Width `874`, Height `439`. It shows the same numbers, streak, arrow and stamps as the tall board, so you can use either or both.
+
 ## Touch Portal
 For each button, add the action **HTTP GET** and use the URL below:
 
@@ -56,6 +58,7 @@ If Touch Portal runs on your phone or tablet rather than this PC, it needs to re
 ## What's automatic
 - **Matches and extracts** come from `Game.log`. A match that ends with the game sending you out (`MissionRequested`) counts as an extract. If you died and clicked Leave Mission (`UserRequested`), it counts as a death.
 - **Deaths**: tracked as "downs" (see `deathTracking`). Hunt writes an entry to `Game.log` with every real down, and each one counts, including being downed again after a revive. A death screen that comes back without log (your teammate died while you spectated, or you pressed Stop Spectating) isn't counted. This needs the Hunt 2.10 update (December 2026) or later; on older versions every death screen counts.
+- **Kills and assists** come from your Touch Portal buttons during the match. When you open Hunt's **Last Mission Statistics** page afterwards, the server reads **Your Kills** and **Kill Assists** off the screen using Windows' built-in text recognition, through `last-mission-read.ps1`. If they differ from what was pressed that match, it adds or subtracts the difference. The screen grab is never saved. The console shows two lines each time: the numbers it read, then either `Match - no adjustments needed` or `Mismatch - ...` with what changed. Opening the page again for the same match changes nothing more, and Undo reverses a correction. It needs Hunt in **borderless or windowed** mode on your main monitor; stretched resolutions work. If the page closes before the numbers can be read, nothing changes. It only corrects a match the server saw from the start.
 - The stamp **EXTRACTED** (green) or **DEAD** hits the board when each match ends.
 - The **streak** updates with every match result, from the game log or the manual Extracted / Died buttons. Undo puts it back too.
 - Stats are saved in `state.json`, so restarting OBS or the server keeps tonight's numbers. Use **New session** to start from zero, which also resets the streak and tonight's best.
@@ -65,6 +68,7 @@ If Touch Portal runs on your phone or tablet rather than this PC, it needs to re
 - `lifetime`: your lifetime kills, deaths and assists from before this session. Set them in the control panel. The arrow line shows how tonight's numbers move your lifetime KDA, to 4 decimals.
 - `kdaFormula`: `"hunt"` = (kills + assists) ÷ deaths, Hunt's own formula. `"kd"` = kills ÷ deaths.
 - `deathTracking`: `"match"` (default) adds 1 death automatically when a match ends with you dead. `"downs"` counts every downed screen, including downs you were revived from, but not the death screen reopening after you spectated a teammate. `"manual"` turns automatic deaths off. Don't also press a Touch Portal Death button for a death that's counted automatically, or it counts twice.
+- `lastMissionCheck`: `true` (default) reads Hunt's **Last Mission Statistics** page when you open it and corrects that match's kills and assists. `false` turns it off.
 - `gameLog`: the path to Hunt's `Game.log`, if you ever move the game. It's typically `"Steam\steamapps\common\Hunt Showdown 1896\USER\Game.log"` and will auto-detect that through start.bat but if it's not in that folder on C: drive. You'll have to manually adjust that file location in config.
 
 Restart `start.bat` after editing `config.json`.
